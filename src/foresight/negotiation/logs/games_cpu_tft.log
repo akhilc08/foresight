@@ -1,0 +1,11 @@
+rule:boulware tft 500 score 2.20 opp 2.05 deal 0.27 0s {'calls': 0, 'parse_fail': 0}
+rule:conceder tft 500 score 3.82 opp 4.33 deal 0.56 0s {'calls': 0, 'parse_fail': 0}
+search:uniform:1 tft 500 score 2.87 opp 6.38 deal 0.69 2s {'calls': 0, 'parse_fail': 0}
+search:uniform:2 tft 500 score 2.80 opp 6.27 deal 0.68 6s {'calls': 0, 'parse_fail': 0}
+search:uniform:3 tft 500 score 2.80 opp 6.27 deal 0.68 8s {'calls': 0, 'parse_fail': 0}
+search:heuristic:1 tft 500 score 4.46 opp 7.88 deal 0.90 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:2 tft 500 score 4.65 opp 7.74 deal 0.90 35s {'calls': 0, 'parse_fail': 0}
+search:heuristic:3 tft 500 score 4.65 opp 7.74 deal 0.90 40s {'calls': 0, 'parse_fail': 0}
+search:oracle:1 tft 500 score 5.29 opp 8.61 deal 1.00 44s {'calls': 0, 'parse_fail': 0}
+search:oracle:2 tft 500 score 6.45 opp 7.63 deal 1.00 304s {'calls': 0, 'parse_fail': 0}
+search:oracle:3 tft 500 score 6.59 opp 7.52 deal 1.00 696s {'calls': 0, 'parse_fail': 0}

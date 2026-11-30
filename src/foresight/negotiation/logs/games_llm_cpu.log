@@ -1,0 +1,6 @@
+search:uniform:1 llm 500 score 8.04 opp 4.19 deal 0.98 234s {'calls': 716, 'parse_fail': 2}
+search:uniform:2 llm 500 score 8.29 opp 3.82 deal 0.99 253s {'calls': 1505, 'parse_fail': 3}
+search:uniform:3 llm 500 score 8.24 opp 3.75 deal 0.98 255s {'calls': 2306, 'parse_fail': 10}
+search:heuristic:1 llm 500 score 7.57 opp 4.55 deal 0.98 186s {'calls': 3051, 'parse_fail': 14}
+search:heuristic:2 llm 500 score 7.73 opp 4.13 deal 0.97 215s {'calls': 3853, 'parse_fail': 17}
+search:heuristic:3 llm 500 score 7.81 opp 4.26 deal 0.98 432s {'calls': 4638, 'parse_fail': 22}

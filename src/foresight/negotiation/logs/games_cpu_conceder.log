@@ -1,0 +1,11 @@
+rule:boulware conceder 500 score 3.97 opp 3.29 deal 0.50 0s {'calls': 0, 'parse_fail': 0}
+rule:conceder conceder 500 score 5.59 opp 5.62 deal 0.78 0s {'calls': 0, 'parse_fail': 0}
+search:uniform:1 conceder 500 score 5.69 opp 5.90 deal 0.82 2s {'calls': 0, 'parse_fail': 0}
+search:uniform:2 conceder 500 score 5.67 opp 5.60 deal 0.80 6s {'calls': 0, 'parse_fail': 0}
+search:uniform:3 conceder 500 score 5.67 opp 5.60 deal 0.80 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:1 conceder 500 score 6.52 opp 7.29 deal 0.95 8s {'calls': 0, 'parse_fail': 0}
+search:heuristic:2 conceder 500 score 6.66 opp 7.09 deal 0.95 35s {'calls': 0, 'parse_fail': 0}
+search:heuristic:3 conceder 500 score 6.66 opp 7.07 deal 0.95 41s {'calls': 0, 'parse_fail': 0}
+search:oracle:1 conceder 500 score 6.40 opp 8.18 deal 1.00 36s {'calls': 0, 'parse_fail': 0}
+search:oracle:2 conceder 500 score 7.26 opp 7.42 deal 1.00 291s {'calls': 0, 'parse_fail': 0}
+search:oracle:3 conceder 500 score 7.30 opp 7.34 deal 1.00 728s {'calls': 0, 'parse_fail': 0}

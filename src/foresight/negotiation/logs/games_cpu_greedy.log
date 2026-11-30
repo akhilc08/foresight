@@ -1,0 +1,11 @@
+rule:boulware greedy 500 score 2.55 opp 2.38 deal 0.30 0s {'calls': 0, 'parse_fail': 0}
+rule:conceder greedy 500 score 4.11 opp 4.41 deal 0.57 0s {'calls': 0, 'parse_fail': 0}
+search:uniform:1 greedy 500 score 3.68 opp 5.98 deal 0.69 2s {'calls': 0, 'parse_fail': 0}
+search:uniform:2 greedy 500 score 3.57 opp 5.80 deal 0.67 7s {'calls': 0, 'parse_fail': 0}
+search:uniform:3 greedy 500 score 3.57 opp 5.80 deal 0.67 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:1 greedy 500 score 5.13 opp 7.16 deal 0.86 8s {'calls': 0, 'parse_fail': 0}
+search:heuristic:2 greedy 500 score 5.14 opp 7.01 deal 0.85 35s {'calls': 0, 'parse_fail': 0}
+search:heuristic:3 greedy 500 score 5.15 opp 7.00 deal 0.85 41s {'calls': 0, 'parse_fail': 0}
+search:oracle:1 greedy 500 score 6.57 opp 7.70 deal 1.00 30s {'calls': 0, 'parse_fail': 0}
+search:oracle:2 greedy 500 score 6.58 opp 7.70 deal 1.00 225s {'calls': 0, 'parse_fail': 0}
+search:oracle:3 greedy 500 score 6.58 opp 7.70 deal 1.00 620s {'calls': 0, 'parse_fail': 0}

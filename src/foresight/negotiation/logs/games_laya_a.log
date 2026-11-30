@@ -1,0 +1,205 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1759.06it/s]
+/home/ubuntu/negot/laya_util.py:25: RuntimeWarning: laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated.
+  ag = laya.Agent(base, device=device, subfolder=sub)
+search:laya:1 boulware 500 score 4.77 opp 8.00 deal 0.93 202s {'calls': 0, 'parse_fail': 0}
+search:laya:1 linear 500 score 5.79 opp 7.41 deal 0.92 305s {'calls': 0, 'parse_fail': 0}
+search:laya:1 conceder 500 score 6.17 opp 7.50 deal 0.95 266s {'calls': 0, 'parse_fail': 0}
+search:laya:1 greedy 500 score 5.34 opp 7.40 deal 0.89 254s {'calls': 0, 'parse_fail': 0}
+search:laya:1 random 500 score 6.81 opp 5.11 deal 0.96 282s {'calls': 0, 'parse_fail': 0}
+search:laya:1 tft 500 score 4.33 opp 8.22 deal 0.93 317s {'calls': 0, 'parse_fail': 0}
+search:laya:1 deadline 500 score 6.46 opp 7.53 deal 0.98 276s {'calls': 0, 'parse_fail': 0}
+Traceback (most recent call last):
+  File "/home/ubuntu/negot/run_games.py", line 91, in <module>
+    main()
+  File "/home/ubuntu/negot/run_games.py", line 79, in main
+    rs = list(ex.map(lambda i: episode(spec, kind, i), todo))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/run_games.py", line 79, in <lambda>
+    rs = list(ex.map(lambda i: episode(spec, kind, i), todo))
+                               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/run_games.py", line 59, in episode
+    r = E.play(us, opp, scen, starter=starter)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/env.py", line 52, in play
+    act = agents[me](obs)
+          ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/search.py", line 58, in __call__
+    lps = self.fc.predict(qs)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/run_games.py", line 23, in predict
+    return self.fc.predict(qs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/forecast.py", line 147, in predict
+    for l in self.base.predict(qs):
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/forecast.py", line 136, in predict
+    lg = self.U.predict_logits(self.ag, self.items(qs), bs=self.bs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/laya_util.py", line 57, in predict_logits
+    lg, mm = forward(ag, [items[j] for j in idx])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/laya_util.py", line 45, in forward
+    logits, _ = ag.model(b["input_ids"].to(dev), b["attention_mask"].to(dev), b["marker_pos"].to(dev),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/laya/common.py", line 140, in forward
+    h = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1182, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 361, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/models/modernbert/modeling_modernbert.py", line 456, in forward
+    hidden_states = encoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/models/modernbert/modeling_modernbert.py", line 320, in forward
+    hidden_states = hidden_states + self.mlp(self.mlp_norm(hidden_states))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/models/modernbert/modeling_modernbert.py", line 90, in forward
+    return self.Wo(self.drop(self.act(input) * gate))
+                             ~~~~~~~~~~~~~~~~^~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 56.00 MiB. GPU 0 has a total capacity of 22.06 GiB of which 19.44 MiB is free. Process 15001 has 12.16 GiB memory in use. Including non-PyTorch memory, this process has 2.90 GiB memory in use. Process 16619 has 3.27 GiB memory in use. Process 16622 has 3.69 GiB memory in use. Of the allocated memory 2.42 GiB is allocated by PyTorch, and 188.25 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1652.60it/s]
+/home/ubuntu/negot/laya_util.py:25: RuntimeWarning: laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated.
+  ag = laya.Agent(base, device=device, subfolder=sub)
+Traceback (most recent call last):
+  File "/home/ubuntu/negot/run_games.py", line 91, in <module>
+    main()
+  File "/home/ubuntu/negot/run_games.py", line 79, in main
+    rs = list(ex.map(lambda i: episode(spec, kind, i), todo))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/run_games.py", line 79, in <lambda>
+    rs = list(ex.map(lambda i: episode(spec, kind, i), todo))
+                               ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/run_games.py", line 59, in episode
+    r = E.play(us, opp, scen, starter=starter)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/env.py", line 52, in play
+    act = agents[me](obs)
+          ^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/search.py", line 58, in __call__
+    lps = self.fc.predict(qs)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/run_games.py", line 23, in predict
+    return self.fc.predict(qs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/forecast.py", line 147, in predict
+    for l in self.base.predict(qs):
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/forecast.py", line 136, in predict
+    lg = self.U.predict_logits(self.ag, self.items(qs), bs=self.bs)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/laya_util.py", line 57, in predict_logits
+    lg, mm = forward(ag, [items[j] for j in idx])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/laya_util.py", line 45, in forward
+    logits, _ = ag.model(b["input_ids"].to(dev), b["attention_mask"].to(dev), b["marker_pos"].to(dev),
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/laya/common.py", line 140, in forward
+    h = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1182, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 361, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/models/modernbert/modeling_modernbert.py", line 456, in forward
+    hidden_states = encoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 124, in forward_with_checkpointing
+    return forward(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/models/modernbert/modeling_modernbert.py", line 320, in forward
+    hidden_states = hidden_states + self.mlp(self.mlp_norm(hidden_states))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/negot/.venv/lib/python3.12/site-packages/transformers/models/modernbert/modeling_modernbert.py", line 90, in forward
+    return self.Wo(self.drop(self.act(input) * gate))
+                             ~~~~~~~~~~~~~~~~^~~~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 52.00 MiB. GPU 0 has a total capacity of 22.06 GiB of which 49.44 MiB is free. Process 15001 has 12.16 GiB memory in use. Process 16619 has 3.27 GiB memory in use. Process 16622 has 3.69 GiB memory in use. Including non-PyTorch memory, this process has 2.88 GiB memory in use. Of the allocated memory 2.36 GiB is allocated by PyTorch, and 218.04 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

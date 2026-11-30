@@ -2,6 +2,200 @@
 
 Status: DONE (2026-09-26). The Showdown server on port 8001 is stopped. Zero API spend.
 
+## Real-engine search (2026-11-21/22, AWS; supersedes the approximate-simulator results below)
+
+**Change.** Transitions now come from poke-engine (pmariglia, MIT; gen8 build) instead of `model.py`. Code: `pe_state.py`
+(poke-env Battle -> engine State; hidden opponent moves/item/ability filled with the most common Showdown random-battle
+set consistent with what is revealed, sampled from Showdown's own generator via `engine/gen_randsets.js`; unseen
+opponents are full-HP placeholders; our moves Showdown reports unavailable are disabled), `pe_search.py` (level-wise
+expectimax, one batched forecaster call per level; forced switches resolved by a matchup rule inside the turn),
+hook in `bots.py` (`ENGINE=1`). Laya still reads the same `model.S` text it was trained on (`pe_state.sync`).
+Knobs: `OPP_CAP=root,deep` (opponent replies kept), `OUR_K`, `MINIMAX=λ` (action value = (1-λ)·forecast-weighted
+mean + λ·worst kept reply), `LEAF` (`fp` = port of poke-engine's evaluator; `val:<ckpt>` = learned value).
+Opponent "AB" = SimpleHeuristics without Dynamax (dev); "ABYSSAL" = PokéChamp's Abyssal, gen8, no Dynamax, 20-battle
+chunks (held-out, the paper's protocol). 95% CIs (normal approx.). Machines: g5.2xlarge (A10G) for Laya, c7i.8xlarge for
+free models. Laya costs ~9 ms per forecast on the A10G.
+
+**Engine vs approximate simulator (dev, AB, heuristic forecaster, same session).** Depth 2: 70% (42/60) vs 52% (31/60).
+Depth 1: 58% (35/60) vs the old 30%.
+
+**Held-out: vs Abyssal, depth 2, full width (all opponent replies, all our actions), FP leaf, n=200 unless noted.**
+
+| forecaster | λ=0 (pure expectimax) | λ=0.25 | λ=0.5 |
+|---|---|---|---|
+| uniform | 80.0 ± 5.5 | 76.5 ± 5.9 | 78.0 ± 5.7 |
+| heuristic (damage softmax) | 77.5 ± 5.8 | 82.5 ± 5.3 | 75.5 ± 6.0 |
+| Laya (fine-tuned) | 78.1 ± 6.4 (n=160) | **83.0 ± 5.2** | 78.7 ± 6.3 (n=164) |
+| *reference: poke-engine's own iterative-deepening expectiminimax, 1 s/turn* | 83.5 ± 5.1 | | |
+
+Published (same protocol): PokéChamp GPT-4o 70%, PokéChamp Llama-3.1-8B 64%, PokéLLMon 56%; our old simulator 56.5%.
+At full width the forecaster choice is within noise.
+
+**Matched budget: the search may keep only the forecaster's top-k opponent replies (λ=0, Abyssal).**
+
+| | uniform | heuristic (49% top-1) | Laya (75% top-1) |
+|---|---|---|---|
+| depth 2, top-1 | 54.0 ± 4.9 (n=400) | 61.3 ± 4.8 (n=400) | **69.8 ± 3.7 (n=600)** |
+| depth 2, top-2 | 69.0 ± 6.4 | 76.5 ± 5.9 | 76.0 ± 5.9 |
+| depth 3, top-1 (OUR_K=5) | 41.0 ± 6.8 | 59.0 ± 6.8 | 62.0 ± 6.7 |
+| depth 3, top-2 (OUR_K=5) | 59.5 ± 6.8 | 71.5 ± 6.3 | — |
+
+Under a tight budget, win rate rises with forecast accuracy: Laya − heuristic = +8.5 points at depth-2 top-1 (z ≈ 2.8,
+p ≈ 0.006); Laya − uniform = +15.8. (Laya top-1 ran as three 200-game batches: 68.5, 69.0, 72.0.) With two kept replies the heuristic catches up.
+
+**Budget curve (Abyssal, depth 2, OUR_K=9, n=200 unless noted).** "kept" = mean opponent replies kept per node
+(logged per decision since 2026-11-22). Mass rules keep replies until the forecaster's probability mass reaches m.
+
+| pruning rule | uniform: win (kept) | heuristic: win (kept) | Laya: win (kept) |
+|---|---|---|---|
+| top-1 | 54.0 (1.0, n=400) | 61.3 (1.0, n=400) | **69.8** (1.0, n=600) |
+| mass 0.5 | 66.5 (1.74) | 74.5 (1.73) | 72.5 (1.37) |
+| top-2 + λ=0.25 | 75.5 (1.86) | 75.5 (1.85) | 79.0 (1.82) |
+| top-2 | 69.0 | 76.5 | 76.0 |
+| mass 0.7 | 80.0 (2.76) | 83.0 (2.52) | 74.0 (1.81) |
+| top-3 | 81.0 (2.68) | 80.5 (2.65) | 83.0 (2.64) |
+| mass 0.85 | 79.0 (3.55) | 82.3 (3.19, n=400; batches 87.0, 77.5) | 82.5 (2.45) |
+| mass 0.85 + λ=0.25 | 77.5 | 78.0 | 77.5 |
+| mass 0.95 | 81.0 | 77.5 | 79.4 (n=155) |
+| all + λ=0.25 | 76.5 | 82.4 (n=500) | 83.0 |
+| *poke-engine native id, 1 s* | | 83.8 (n=500) | |
+
+Laya's calibrated, sharper forecasts reach a given mass with fewer replies (mass 0.5: 1.37 vs 1.73), but beyond the
+top-1 budget the win rates are within noise of the heuristic's. From about 2.5 kept replies on, every forecaster sits
+at 77-84%, level with the native engine. Wall-clock caveat: Laya costs ~9 ms per forecast on an A10G, the heuristic ~0.
+
+**Depth 3 with mass pruning (OPP_CAP=9,3, OUR_K=4, mass 0.85).** Uniform 74.5, heuristic 78.5: still below depth 2.
+Laya depth 3 was stopped (24 s per turn, 15/23).
+
+**Determinization (WORLDS=K: world 0 = most likely sets, others sampled by generator frequency; root values averaged).**
+Heuristic, full width, λ=0.25: 1 world 82.4 (n=500); 4 worlds 87.0 then 80.6 on replication (pooled ~83.5); 8 worlds
+76.1 (n=88, partial). Mass 0.85: heuristic 81.5, uniform 79.0 with 4 worlds (same as 1 world). No reliable gain.
+Two single-batch 87% results did not replicate, so 200-game batches carry about ±5 points of real noise.
+
+Laya with 4 worlds (full width, λ=0.25): 119/135 then 57/69 on replication, pooled 176/204 = **86.3 ± 4.7**, vs the
+heuristic with 4 worlds pooled 497/600 = 82.8 ± 3.0 and Laya with 1 world 83.0 ± 5.2. Suggestive (+3.5), not significant.
+
+**Forecaster as an MCTS prior (`pe_mcts.py`, `MCTS=1`).** Decoupled MCTS over poke-engine, one node per turn: our action
+by UCB1, the opponent's by PUCT with the forecaster's distribution as prior (AlphaZero-style); chance sampled from
+engine probabilities; FP leaf at a 4-turn horizon. Batched: 16 simulations per round with a virtual loss, one
+forecaster call per round, forecasts cached by input text, a node is expanded on its 2nd visit (≈75 Laya forecasts
+and ≈2.5 s per move at 1,000 iterations on an A10G). Abyssal, n=200:
+
+| iterations | uniform prior | heuristic prior | Laya prior |
+|---|---|---|---|
+| 1,000 | 71.0 ± 6.3 | 75.5 ± 6.0 | 73.9 (34/46, running) |
+| 3,000 | 77.0 ± 5.8 | 81.0 ± 5.4 | (11/15, running) |
+| unbatched, expand on 1st visit: 200 / 1,000 | 70.5 / 75.5 | 77.0 / 82.0 | — |
+| *poke-engine native MCTS (Rust), 1 s / 3 s* | | 86.5 ± 4.7 / 88.0 ± 4.5 | |
+
+Horizon (heuristic, 1,000 iterations, unbatched): 2 turns 75.5, 4 turns 82.0, 8 turns 76.0. Opponent sampled from
+the forecast instead of PUCT: 78.5. A better prior is worth ≈ +4 points at equal iterations; our Python MCTS stays
+below the native Rust MCTS, which runs ~100x more simulations.
+
+**Second held-out opponent: PokéChamp's `OneStepPlayer`** (`PC_BOT=onestep`; caveat: it warns that its gen8 move-set
+data is missing, so it plays below its design strength). n=200: full width λ=0.25: uniform 87.5, heuristic 87.5,
+Laya 91.0; top-1: uniform 73.0, heuristic 81.0, Laya 75.5; poke-engine native id 1 s 86.5.
+
+**Forecast accuracy on Abyssal's real moves** (`score_turns.py` on turns saved during search games; ~1,500 scorable
+turns each; candidate space = revealed moves + an "unrevealed move" placeholder per type + switches):
+
+| | Laya | heuristic | uniform |
+|---|---|---|---|
+| gen8: top-1 / NLL / ECE | **81.4% / 0.466 / 0.033** | 45.2% / 1.067 / 0.100 | 36.8% / 1.046 / 0 |
+| gen9: top-1 / NLL / ECE | **78.5% / 0.547 / 0.046** | 46.8% / 1.085 / 0.104 | 36.7% / 1.046 / 0 |
+
+**Splitting the "unrevealed move" mass (`SPLIT=1`).** The forecasters predict over revealed moves plus a placeholder
+for unrevealed ones; the search used to spread the placeholder's probability evenly over the engine's guessed
+unrevealed moves, so a top-1 search often expanded an arbitrary guess. `SPLIT=1` shares it by a softmax over the
+engine's damage estimate against our active. Top-1 budget (OPP_CAP=1,1), Abyssal, n=200 unless noted:
+
+| | uniform | heuristic | Laya |
+|---|---|---|---|
+| gen8, even split | 54.0 (n=400) | 61.3 (n=400) | 69.8 (n=600) |
+| gen8, damage split | 60.0 (n=600) | 67.7 (n=600) | **75.3 (n=538)** |
+| gen9, even split | 56.5 | 58.5 | 60.5 |
+| gen9, damage split | 57.5 (n=400) | 63.3 (n=400) | **68.8 (n=400)** |
+| gen8, top-2 + damage split | 71.2 (n=400) | 71.8 (n=400) | **80.5 (n=200)** |
+| gen9, top-2 + damage split | 66.5 | 73.0 | — |
+
+The split adds ≈ +6 points for every forecaster at top-1; the ordering uniform < heuristic < Laya holds in both formats.
+Laya − heuristic: gen8 top-1 +7.6 (z ≈ 2.9, p ≈ 0.004); gen8 top-2 +8.7 (z ≈ 2.4); gen9 top-1 +5.5 (z ≈ 1.6, p ≈ 0.10).
+(An early 79-81% for Laya at ~150 games regressed.)
+Deeper with top-1 + split (OUR_K=4 at d3, 3 at d4): uniform 60.0 / 53.0 / 41.5 at d2 / d3 / d4; heuristic 67.7 / 64.5 /
+56.5; Laya 75.3 / 61.5 (rerun after the bug fix; first run 60.0). Depth on a single predicted line loses even with the best forecaster.
+At full width the split *hurts*: λ=0.25 heuristic 73.0 (n=200) vs 82.4 (n=500) without it; uniform 73.0 vs 76.5.
+So `SPLIT=1` is for aggressive pruning only.
+
+**gen9 replication (gen9randombattle vs gen9 Abyssal; `.venv9` = poke-engine built with terastallization; our bot
+never terastallizes; opponent Tera is modelled when revealed).** n=200: full width λ=0.25: uniform 78.0, heuristic 81.5,
+Laya 83.3 (90/108, running); top-2: uniform 64.5, heuristic 74.5; poke-engine native id 1 s 77.0, MCTS 1 s 81.5.
+
+**Depth (Abyssal, heuristic forecaster, λ=0.25).** d1 68.0 ± 6.5; d2 (full width) 82.5 ± 5.3; d3 (OPP_CAP=9,3,
+OUR_K=3) 79.0 ± 5.6; d4 (OPP_CAP=9,2, OUR_K=2) 74.5 ± 6.0. Deeper searches must narrow, and so far the narrowing costs
+more than the extra ply gains. Uniform d3 (same widths) 81.0 ± 5.4.
+
+**Why depth 3 loses: three fixes tested (2026-11-24, Abyssal gen8, depth 3, n=200 each).** A `_map_opp` divide-by-zero
+(forecaster mass on moves when the engine offers the opponent no move, e.g. a forced switch) made 1.5% of d3 turns and
+0.4% of d2 turns fall back to a default order; fixed, and the d3 baselines rerun. `fw` = keep every reply below the root
+(`OPP_CAP=1,9` or `9,9`); `rs` = `RESAMPLE=8`: every node below the root gets the opponent's unrevealed moves, ability and
+item from one of 8 sets sampled from the generator (anything already changed in that branch, like a consumed item, is
+kept); `val` = learned leaf.
+
+| d3 search | baseline | + all replies deeper (fw) | + fresh world per node (rs) | + learned leaf (val) | d2 reference |
+|---|---|---|---|---|---|
+| Laya, top-1 + split | 61.5 | **75.5** | 64.5 | 61.0 | 75.3 |
+| heuristic, top-1 + split | 64.5 (old) | 69.0 | 65.5 | 57.5 | 67.7 |
+| heuristic, λ=0.25, OPP_CAP=9,3 | 80.0 | 72.5 (9,9) | 79.0 | too slow (61 s/turn) | 82.5 |
+
+- Pruning to the predicted reply *below the root* is what made depth 3 collapse: keeping all replies there gives Laya
+  back +14 points, but only back to its depth-2 level (75.5 vs 75.3), not above it.
+- For the hedged full-width search, widening the deep levels hurts (72.5 vs 80.0), likely because the λ worst-case term
+  then ranges over every deep reply and becomes too pessimistic.
+- Resampling hidden sets and the learned leaf do not help at depth 3.
+- Depth 3 still never beats depth 2 here.
+
+**More and better fine-tuning data (2026-11-25/27).** New data, never touching Abyssal: 18,373 human gen8 Random
+Battle replays from the PokéChamp dataset (`replay_ds.py`, both points of view, 612k usable opponent decisions) and
+~18k new gen8 bot-vs-bot battles (engine search d1/d2, poke-engine MCTS, simple bots; 759k decisions). New recipe:
+full fine-tune (`K=-1`), candidate order shuffled in training (`SHUF=1`; the first listed candidate is the label 67% of
+the time in the old bot data, 57% in the new, 46% in human data), 150k rows, 1 epoch (control: 30k old rows, 5 epochs).
+A bug made the first two runs fit temperature on shuffled logits against unshuffled labels (T stuck at the 3.0 grid
+edge); fixed in `train_laya.py` (eval keeps natural order) and refit with `refit_temp.py`. Abyssal = the 1,560 scored
+Abyssal decisions in `turns_g8eval.pkl`; win rate = depth 2, OUR_K=9, split, vs Abyssal, n=200 (± ~3 pts).
+
+| opponent model | T | human test acc / NLL | Abyssal acc / NLL / ECE | win, top-1 + split | win, top-2 + split |
+|---|---|---|---|---|---|
+| old (10k old bot rows, top 4 layers) | 1.35 | 56.3 / 1.044 (T refit 2.3) | 81.4 / 0.466 / 0.033 | 73.5 (3 runs) | 78.5 (2 runs) |
+| control: old bot data, new recipe | 3.5 | 56.5 / 1.116 (T 5.0) | 84.6 / 0.451 / 0.028 | 64.5 | 73.0 |
+| human gen8 data | 1.2 | **66.7 / 0.800** | 81.1 / 0.463 / 0.053 | 73.0 | 76.5 |
+| new bot data | 1.15 | — | **86.7 / 0.348 / 0.028** | 72.0 | 75.5 |
+
+Gen9 human model (400k-row sample of 6.6M decisions from 144k gen9 replays, same recipe, T 1.15): human test 65.7 /
+0.844; Abyssal gen9 (`turns_g9eval.pkl`, 1,519 decisions) 79.3 / 0.503 / 0.046 vs the old gen9 model's 78.5 / 0.547 / 0.046.
+
+- More data helps forecasting a lot: the new bot data cuts Abyssal NLL by a quarter (0.466 → 0.348), and human data
+  lifts accuracy on held-out human play by 10 points with near-perfect calibration.
+- Better forecasts did not turn into more wins at depth 2: every new model is within noise of the old one or below it.
+  The overconfident control (T 3.5) is clearly worse at top-1 (64.5 vs 73.5) despite higher accuracy, so calibration,
+  not accuracy, is what the pruned search depends on.
+
+**Hedging (dev, AB, heuristic, full width, depth 2, n=300).** λ = 0 / 0.25 / 0.5 / 0.75 / 1: 63.0 / 69.0 / 68.3 /
+60.7 / 62.0. Uniform at λ=0.5: 68.7. poke-engine native: id 72.0, MCTS 69.3. Pruned (OPP_CAP=3,2, OUR_K=2) λ=0: 59.3.
+
+**Learned leaf (`value_feats.py`, `train_value.py`, `value_model.py`).** 83 engine-state features (material, status,
+boosts, hazards/screens, engine damage-calculator matchups, speed order, KO-race, bench answers), gradient-boosted
+trees, side-swap augmentation and symmetrised prediction. Data: 703,564 states from depth-1/2 engine games vs
+SimpleHeuristics, MaxBasePower, Random and self-play (`VLOG=1`); split by battle tag, 15% held out.
+Held-out (105,034 states): log-loss 0.524 vs 0.583 for the FP leaf (constant 0.674); ECE 0.028 vs 0.110; accuracy
+72.9% vs 70.6%; the gain is in the last third of games (0.378 vs 0.498). In play it does not help beyond depth 1:
+dev AB d1 59.3 vs 53.0 (FP); d2 58.3 vs 59.3; Abyssal d2 λ=0.25 78.4 ± 8.0 (n=102) vs 82.5 ± 5.3. It is also ~10x
+slower per leaf. Temperature scaling fitted on training data made calibration worse, so the raw model is used.
+
+**Takeaways.** (1) The approximate simulator was the bottleneck; with a real engine a depth-2 search beats every
+published LLM agent on this protocol, with no LLM. (2) A calibrated forecaster matters when it decides *which* replies
+get searched (tight budgets), not when every reply is searched anyway. (3) Mixing a little worst-case into the
+forecast-weighted value (λ≈0.25) helps; pure expectimax trusts the forecast too much.
+
 ## Question
 Can a fast, calibrated, non-generative System One model, fine-tuned on Pokémon outcomes, act as the forecaster inside an engine-style lookahead search? Here it predicts the opponent's next action and supplies the opponent-node probabilities of a depth-2 expectimax. How does the resulting agent compare with published LLM agents under PokéChamp's Abyssal protocol?
 

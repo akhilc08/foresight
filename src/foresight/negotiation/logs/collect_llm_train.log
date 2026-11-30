@@ -1,0 +1,6 @@
+0 3 39.2 {'calls': 51, 'parse_fail': 0}
+500 778 674.5 {'calls': 1046, 'parse_fail': 4}
+1000 1601 1350.3 {'calls': 2112, 'parse_fail': 10}
+1500 2372 1863.4 {'calls': 3128, 'parse_fail': 15}
+2000 3168 2395.0 {'calls': 4176, 'parse_fail': 24}
+done 2500 episodes 3932 rows 2897.5 s {'calls': 5193, 'parse_fail': 29}

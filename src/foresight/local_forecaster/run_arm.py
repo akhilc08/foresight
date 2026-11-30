@@ -12,6 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def leaf_of(spec, fmt_):
+    if spec.startswith("val:"):
+        return E.HPLeaf()  # engine-only learned leaf; the engine search reads it from LEAF
     if spec == "hp":
         return E.HPLeaf()
     if spec == "fp":
@@ -54,6 +56,8 @@ async def main():
     memguard.start(6000 if ("laya" in " ".join(sys.argv)) else 1500)
     name, oppm, leaf, depth, opponent, n = sys.argv[1:7]
     depth, n = int(depth), int(n)
+    if os.environ.get("ENGINE"):
+        os.environ.setdefault("LEAF", leaf)
     conc = int(sys.argv[7]) if len(sys.argv) > 7 else 4
     fmt_ = B.FMT
     mfmt = os.environ.get("MODEL_FMT", fmt_)
@@ -91,24 +95,57 @@ async def main():
             before = a.n_finished_battles
             proc = await asyncio.create_subprocess_exec(py, os.path.join(HERE, "abyssal_runner.py"), me, str(k), fmt_, abn, cwd=pc)
             acc = asyncio.create_task(a.accept_challenges(abn, k))
+            last_n, last_t = a.n_finished_battles, time.time()
             while proc.returncode is None:
+                if a.n_finished_battles != last_n:
+                    last_n, last_t = a.n_finished_battles, time.time()
+                elif time.time() - last_t > float(os.environ.get("CHUNK_STALL_S", "900")):
+                    # PokeChamp's AbyssalPlayer can crash inside a battle (_stat_estimation on a None mon) and hang
+                    print(f"no battle finished for {time.time() - last_t:.0f}s, killing chunk", flush=True)
+                    proc.kill()
+                    break
                 try:
                     await asyncio.wait_for(proc.wait(), timeout=10)
                 except asyncio.TimeoutError:
-                    fp = await asyncio.create_subprocess_exec("footprint", str(proc.pid), stdout=asyncio.subprocess.PIPE,
-                                                              stderr=asyncio.subprocess.DEVNULL)
-                    out, _ = await fp.communicate()
                     mb = 0
-                    for line in out.decode().splitlines():
-                        if "phys_footprint:" in line:
-                            v = line.split(":")[1].strip().split()
-                            mb = float(v[0]) * (1024 if v[1].startswith("GB") else 1)
+                    try:
+                        if sys.platform == "darwin":
+                            fp = await asyncio.create_subprocess_exec("footprint", str(proc.pid), stdout=asyncio.subprocess.PIPE,
+                                                                      stderr=asyncio.subprocess.DEVNULL)
+                            out, _ = await fp.communicate()
+                            for line in out.decode().splitlines():
+                                if "phys_footprint:" in line:
+                                    v = line.split(":")[1].strip().split()
+                                    mb = float(v[0]) * (1024 if v[1].startswith("GB") else 1)
+                        else:
+                            for line in open(f"/proc/{proc.pid}/status"):
+                                if line.startswith("VmRSS:"):
+                                    mb = int(line.split()[1]) / 1024
+                    except Exception:
+                        pass
                     if mb > 2500:
                         print(f"abyssal footprint {mb} MB > 2.5 GB, killing chunk", flush=True)
                         proc.kill()
             await asyncio.sleep(3)
             acc.cancel()
             print(json.dumps({"chunk": ci, "finished": a.n_finished_battles, "wins": a.n_won_battles, "added": a.n_finished_battles - before}), flush=True)
+    elif opponent == "FOULPLAY":
+        # Foul Play as an external opponent (accepts our challenges); its own venv and checkout under ../foul-play
+        fpd = os.environ.get("FP_DIR", os.path.join(HERE, "..", "foul-play"))
+        fpy = os.environ.get("FP_PY", os.path.join(fpd, ".venv", "bin", "python"))
+        fpn = f"fp{r}"
+        port = os.environ.get("PS_PORT", "8001")
+        proc = await asyncio.create_subprocess_exec(
+            fpy, os.path.join(HERE, "scripts", "foulplay_local.py"), fpd, "--websocket-uri", f"ws://localhost:{port}/showdown/websocket",
+            "--ps-username", fpn, "--bot-mode", "accept_challenge", "--pokemon-format", fmt_, "--run-count", str(n),
+            "--search-time-ms", os.environ.get("FP_MS", "1000"), "--log-level", "WARNING",
+            stdout=asyncio.subprocess.DEVNULL, stderr=open(os.path.join(HERE, "logs", f"foulplay_{name}.log"), "w"))
+        await asyncio.sleep(15)
+        await a.send_challenges(fpn, n)
+        proc.kill()
+    elif opponent == "SELF":
+        b = B.SearchBot(name + "_b", depth, "exp", ev, log.replace(".jsonl", "_b.jsonl"), **B.kw(f"SELFb{r}", conc))
+        await a.battle_against(b, n_battles=n)
     else:
         b = B.BASE[opponent](**B.kw(f"{opponent}b{r}", conc))
         await a.battle_against(b, n_battles=n)

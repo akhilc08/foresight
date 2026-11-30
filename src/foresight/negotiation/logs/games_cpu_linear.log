@@ -1,0 +1,11 @@
+rule:boulware linear 500 score 3.40 opp 2.89 deal 0.43 0s {'calls': 0, 'parse_fail': 0}
+rule:conceder linear 500 score 4.91 opp 5.52 deal 0.72 0s {'calls': 0, 'parse_fail': 0}
+search:uniform:1 linear 500 score 5.18 opp 5.83 deal 0.77 2s {'calls': 0, 'parse_fail': 0}
+search:uniform:2 linear 500 score 5.15 opp 5.65 deal 0.76 7s {'calls': 0, 'parse_fail': 0}
+search:uniform:3 linear 500 score 5.15 opp 5.65 deal 0.76 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:1 linear 500 score 6.23 opp 7.14 deal 0.92 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:2 linear 500 score 6.28 opp 7.06 deal 0.92 35s {'calls': 0, 'parse_fail': 0}
+search:heuristic:3 linear 500 score 6.28 opp 7.06 deal 0.92 41s {'calls': 0, 'parse_fail': 0}
+search:oracle:1 linear 500 score 5.84 opp 8.55 deal 1.00 42s {'calls': 0, 'parse_fail': 0}
+search:oracle:2 linear 500 score 6.98 opp 7.66 deal 1.00 301s {'calls': 0, 'parse_fail': 0}
+search:oracle:3 linear 500 score 7.09 opp 7.55 deal 1.00 760s {'calls': 0, 'parse_fail': 0}

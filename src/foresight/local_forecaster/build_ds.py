@@ -115,7 +115,8 @@ CAND_NAMES = ["is_switch", "heur_p", "dmg", "is_max_dmg", "kos", "type_mult", "s
 
 def main(fmt_):
     indir = os.environ.get("INDIR", os.path.join(HERE, "data"))
-    files = sorted(glob.glob(os.path.join(indir, f"pos_{fmt_}_*.pkl")))
+    files = sorted(glob.glob(os.environ.get("FILES") or os.path.join(indir, f"pos_{fmt_}_*.pkl")))
+    only_opp = bool(os.environ.get("ONLY_OPP"))
     rows = []
     for fn in files:
         pair = os.path.basename(fn).split("_")[2:4]
@@ -145,8 +146,9 @@ def main(fmt_):
             continue
         base = dict(battle=r["battle"], player=r["player"], turn=r["turn"], forced=r["forced"], y=int(r["won"]),
                     split=split_of(r["battle"]), pair=r["pair"], cls=r["cls"])
-        num = X.numeric(s)
-        out["pwin"].append(dict(base, num=num, text=X.state_text(s), hp=Mo.hp_value(s) / 4, **({"raw": r["raw"]} if "raw" in r else {})))
+        num = None if only_opp else X.numeric(s)
+        if not only_opp:
+          out["pwin"].append(dict(base, num=num, text=X.state_text(s), hp=Mo.hp_value(s) / 4, **({"raw": r["raw"]} if "raw" in r else {})))
         if not r["forced"]:
             other = [v for p, v in by[(r["battle"], r["turn"], False)].items() if p != r["player"]]
             opp_name = other[0]["player"] if other else None
@@ -167,7 +169,7 @@ def main(fmt_):
                                            hist=r["live_hist"][0] if "live_hist" in r else hist_feats(hist, ours),
                                            htext=r["live_hist"][1] if "live_hist" in r else hist_text(hist, ours), cf=cand_feats(s, cands, heur),
                                            opp_cls=other[0]["cls"], **({"raw": r["raw"]} if "raw" in r else {})))
-            nxt = per_player[(r["battle"], r["player"])].get(r["turn"] + 2)
+            nxt = None if only_opp else per_player[(r["battle"], r["player"])].get(r["turn"] + 2)
             if nxt is not None:
                 s2 = pickle.loads(nxt["state"])
                 out["delta"].append(dict(base, num=num + X.delta_numeric(s, s2) + X.numeric(s2),
@@ -179,7 +181,7 @@ def main(fmt_):
             sp[x["split"]] += 1
         print(k, len(v), dict(sp), "base rate", round(np.mean([x["y"] for x in v]), 3) if k != "opp" else "")
     print("battles", len({r["battle"] for r in rows}))
-    with open(os.path.join(indir, f"ds_{fmt_}.pkl"), "wb") as f:
+    with open(os.environ.get("OUT") or os.path.join(indir, f"ds_{fmt_}.pkl"), "wb") as f:
         pickle.dump(out, f)
 
 

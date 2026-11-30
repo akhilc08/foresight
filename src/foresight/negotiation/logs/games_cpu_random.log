@@ -1,0 +1,11 @@
+rule:boulware random 500 score 4.98 opp 2.41 deal 0.57 0s {'calls': 0, 'parse_fail': 0}
+rule:conceder random 500 score 6.35 opp 3.71 deal 0.81 0s {'calls': 0, 'parse_fail': 0}
+search:uniform:1 random 500 score 6.77 opp 4.44 deal 0.90 2s {'calls': 0, 'parse_fail': 0}
+search:uniform:2 random 500 score 6.87 opp 4.36 deal 0.89 7s {'calls': 0, 'parse_fail': 0}
+search:uniform:3 random 500 score 6.87 opp 4.36 deal 0.89 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:1 random 500 score 6.83 opp 5.09 deal 0.95 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:2 random 500 score 7.02 opp 4.92 deal 0.94 36s {'calls': 0, 'parse_fail': 0}
+search:heuristic:3 random 500 score 7.02 opp 4.92 deal 0.94 41s {'calls': 0, 'parse_fail': 0}
+search:oracle:1 random 500 score 7.28 opp 4.52 deal 0.94 50s {'calls': 0, 'parse_fail': 0}
+search:oracle:2 random 500 score 7.37 opp 4.50 deal 0.94 309s {'calls': 0, 'parse_fail': 0}
+search:oracle:3 random 500 score 7.37 opp 4.50 deal 0.94 725s {'calls': 0, 'parse_fail': 0}

@@ -1,7 +1,7 @@
 """Partial fine-tune of Laya (top-K encoder layers + decision head) with Laya's RLCD proper-scoring loss,
 multi-task: P(win) noul, delta-line noul, opponent-action choice. Then temperature-fit on val, predict test.
 usage: train_laya.py [K_LAYERS] [N_PWIN] [N_DELTA] [N_OPP] [TAG]"""
-import os, sys, time, pickle, random, json, resource
+import os, sys, time, pickle, random, json, resource, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import laya_util as U
 import numpy as np
@@ -16,6 +16,21 @@ FMT = os.environ.get("FMT", "gen9randombattle")
 HIST = bool(int(os.environ.get("HIST", "0")))
 TASKS = os.environ.get("TASKS", "pwin,delta,opp").split(",")
 SEED = int(os.environ.get("SEED", "0"))
+SHUF = bool(int(os.environ.get("SHUF", "0")))
+EPOCHS = int(os.environ.get("EPOCHS", "1"))
+
+
+def _empty_cache():
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    elif torch.backends.mps.is_available():
+        torch.mps.empty_cache()
+
+
+def _gpu_gb():
+    if torch.cuda.is_available():
+        return round(torch.cuda.memory_allocated() / 1e9, 2)
+    return round(torch.mps.current_allocated_memory() / 1e9, 2) if torch.backends.mps.is_available() else 0.0
 random.seed(SEED); torch.manual_seed(SEED)
 
 
@@ -49,7 +64,7 @@ def sub_idx(n, N, seed=0):
     return sorted(random.Random(seed).sample(range(n), min(N, n)))
 
 
-def items_for(ag, task, rows):
+def items_for(ag, task, rows, train=False):
     out = []
     for r in rows:
         if task == "pwin":
@@ -59,7 +74,16 @@ def items_for(ag, task, rows):
         else:
             crit = {f"o{k}": c for k, c in enumerate(cands_of(r))}
             it = U.encode(ag, txt_of(r, task), "choice", U.Q_OPP, crit, max_len=448)
-            t = [0.0] * len(r["cands"]); t[r["y_idx"]] = 1.0; it["target"] = t
+            if SHUF and train:  # random candidate order (training only; eval keeps the natural order the bot sees), so the model cannot use list position (first-use order) as a cue
+                perm = list(range(len(r["cands"])))
+                random.Random(zlib.crc32(f"{r['battle']}|{r['turn']}|{SEED}".encode())).shuffle(perm)
+                cs = cands_of(r)
+                crit = {f"o{k}": cs[j] for k, j in enumerate(perm)}
+                it = U.encode(ag, txt_of(r, task), "choice", U.Q_OPP, crit, max_len=448)
+                t = [0.0] * len(perm); t[perm.index(r["y_idx"])] = 1.0
+            else:
+                t = [0.0] * len(r["cands"]); t[r["y_idx"]] = 1.0
+            it["target"] = t
         it["task"] = task
         out.append(it)
     return out
@@ -67,8 +91,13 @@ def items_for(ag, task, rows):
 
 def main():
     import memguard
-    memguard.start(10500)
-    d = pickle.load(open(os.path.join(DDIR, f"ds_{FMT}_slim.pkl"), "rb"))
+    memguard.start(int(os.environ.get("MEMMB", "10500")))
+    srcs = os.environ.get("DS", "").split(",") if os.environ.get("DS") else [os.path.join(DDIR, f"ds_{FMT}_slim.pkl")]
+    d = {}
+    for fn in srcs:
+        for k, v in pickle.load(open(fn, "rb")).items():
+            d.setdefault(k, []).extend(v)
+        print("loaded", fn, {k: len(v) for k, v in d.items()}, flush=True)
     for k in ("opp",):
         d[k] = [r for r in d[k] if r["y_idx"] >= 0 and len(r["cands"]) >= 2]
     sp = {t: {s: [r for r in d[t] if r["split"] == s] for s in ("train", "val", "test")} for t in d}
@@ -114,8 +143,11 @@ def main():
     tr = []
     for task, n in (("pwin", NP), ("delta", ND), ("opp", NO)):
         if task in TASKS and n > 0:
-            tr += items_for(ag, task, rng.sample(sp[task]["train"], n))
+            tr += items_for(ag, task, rng.sample(sp[task]["train"], n), train=True)
     rng.shuffle(tr)
+    per = len(tr)
+    for e in range(1, EPOCHS):
+        more = tr[:per]; random.Random(SEED + e).shuffle(more); tr += more
     bs = int(os.environ.get('BS', 8)); steps = (len(tr) + bs - 1) // bs
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: min(1.0, (i + 1) / 100) * max(0.05, 1 - i / steps))
     m.train()
@@ -136,10 +168,10 @@ def main():
         opt.step(); sched.step()
         run.append(loss.item())
         if i % 10 == 0:
-            torch.mps.empty_cache()
+            _empty_cache()
         if i % 50 == 0:
             print(json.dumps({"step": i, "of": steps, "loss": round(float(np.mean(run[-100:])), 4), "min": round((time.time() - t0) / 60, 1), "rss": rss(),
-                              "mps_gb": round(torch.mps.current_allocated_memory() / 1e9, 2)}), flush=True)
+                              "gpu_gb": _gpu_gb()}), flush=True)
     m.eval()
     # ---- predict val + test, fit temperatures on val
     preds, pidx = {}, {}

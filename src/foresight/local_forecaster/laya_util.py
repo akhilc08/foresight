@@ -15,7 +15,7 @@ Q_DELTA = ("Pokemon singles battle; the root position facts are followed by what
 Q_OPP = "Pokemon singles battle; facts from OUR point of view. Which action will the opponent (Them) choose this turn?"
 
 
-def load(overlay=None, device="mps", half=False):
+def load(overlay=None, device=os.environ.get("LAYA_DEVICE") or ("cuda" if torch.cuda.is_available() else "mps"), half=False):
     import laya
     base = "convaiinnovations/laya"
     if overlay and not overlay.endswith(".pt"):

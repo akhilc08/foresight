@@ -126,7 +126,7 @@ class SearchBot(Player):
             if len(acts) == 1:
                 return self.create_order(orders[0])
             forced = bool(battle.force_switch) or not battle.available_moves
-            k, st = await asyncio.to_thread(self._search, s, acts, forced, hist)
+            k, st = await asyncio.to_thread(self._search, s, acts, forced, hist, battle, orders)
             st.update(arm=self.arm, battle=battle.battle_tag, turn=battle.turn, lat=round(time.time() - t0, 3),
                       n_acts=len(acts), forced=forced)
             if self.log:
@@ -143,6 +143,15 @@ class SearchBot(Player):
             return self.choose_random_move(battle)
 
     def _battle_finished_callback(self, battle):
+        rows = self.__dict__.get("_vlog", {}).pop(battle.battle_tag, None)
+        if rows:
+            try:
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", f"vals_{self.arm}.jsonl"), "a") as f:
+                    for t, st in rows:
+                        f.write(json.dumps({"battle": battle.battle_tag, "turn": t, "s0": st, "won": bool(battle.won),
+                                            "nturns": battle.turn}) + "\n")
+            except Exception:
+                pass
         try:
             with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "battles_log.jsonl"), "a") as f:
                 f.write(json.dumps({"arm": self.arm, "user": self.username, "battle": battle.battle_tag, "won": battle.won,
@@ -162,9 +171,25 @@ class SearchBot(Player):
             except Exception as e:
                 print("save_turns error", repr(e)[:200], flush=True)
 
-    def _search(self, s, acts, forced, hist=None):
+    def _search(self, s, acts, forced, hist=None, battle=None, orders=None):
         if hasattr(self.ev, "set_root"):
             self.ev.set_root(s, hist)
+        if os.environ.get("ENGINE") and battle is not None:
+            import pe_search as PS, pe_state as P
+            choices = [P.move_id(o.id) if hasattr(o, "base_power") else o.species for o in orders]
+            if os.environ.get("VLOG"):
+                try:
+                    self.__dict__.setdefault("_vlog", {}).setdefault(battle.battle_tag, []).append(
+                        (battle.turn, P.from_battle(battle, FMT).to_string()))
+                except Exception:
+                    pass
+            if all(choices) and os.environ.get("MCTS"):
+                import pe_mcts as PM
+                return PM.search(battle, s, choices, self.ev, FMT)
+            if all(choices) and os.environ.get("NATIVE"):
+                return PS.search_native(battle, choices, FMT, os.environ["NATIVE"], int(os.environ.get("NATIVE_MS", "1000")))
+            if all(choices):
+                return PS.search(battle, s, choices, self.depth, self.ev, FMT, **engine_kw())
         if getattr(self, "strat", None) is not None:
             return self.strat.choose(s, acts, forced, self.ev)
         kw = {}
@@ -178,6 +203,19 @@ class SearchBot(Player):
         if os.environ.get("OUR_K"):
             kw["our_k"] = int(os.environ["OUR_K"])
         return Se.search(s, acts, self.depth, self.ev, self.mode, forced, **kw)
+
+
+def engine_kw():
+    kw = {}
+    for k, cast in (("OUR_K", int), ("OPP_MASS", float), ("MIN_REACH", float), ("LEAF", str)):
+        if os.environ.get(k):
+            kw[k.lower()] = cast(os.environ[k])
+    if os.environ.get("OPP_CAP"):
+        kw["opp_cap"], kw["opp_cap_deep"] = [int(x) for x in os.environ["OPP_CAP"].split(",")]
+    if os.environ.get("CHANCE"):
+        a, b, c, d = os.environ["CHANCE"].split(",")
+        kw["chance_root"], kw["chance_deep"] = (float(a), int(b)), (float(c), int(d))
+    return kw
 
 
 class NoDmaxSH(SimpleHeuristicsPlayer):

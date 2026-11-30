@@ -1,0 +1,11 @@
+rule:boulware deadline 500 score 5.05 opp 3.46 deal 0.58 0s {'calls': 0, 'parse_fail': 0}
+rule:conceder deadline 500 score 5.97 opp 5.45 deal 0.84 0s {'calls': 0, 'parse_fail': 0}
+search:uniform:1 deadline 500 score 6.20 opp 5.75 deal 0.82 2s {'calls': 0, 'parse_fail': 0}
+search:uniform:2 deadline 500 score 6.20 opp 5.54 deal 0.81 6s {'calls': 0, 'parse_fail': 0}
+search:uniform:3 deadline 500 score 6.20 opp 5.54 deal 0.81 8s {'calls': 0, 'parse_fail': 0}
+search:heuristic:1 deadline 500 score 7.53 opp 6.72 deal 0.96 9s {'calls': 0, 'parse_fail': 0}
+search:heuristic:2 deadline 500 score 7.69 opp 6.57 deal 0.96 33s {'calls': 0, 'parse_fail': 0}
+search:heuristic:3 deadline 500 score 7.69 opp 6.57 deal 0.96 39s {'calls': 0, 'parse_fail': 0}
+search:oracle:1 deadline 500 score 5.38 opp 8.49 deal 1.00 32s {'calls': 0, 'parse_fail': 0}
+search:oracle:2 deadline 500 score 8.35 opp 6.00 deal 1.00 291s {'calls': 0, 'parse_fail': 0}
+search:oracle:3 deadline 500 score 8.35 opp 6.00 deal 1.00 744s {'calls': 0, 'parse_fail': 0}

@@ -1,0 +1,25 @@
+0 1 0.2 {'calls': 0, 'parse_fail': 0}
+500 893 1.2 {'calls': 0, 'parse_fail': 0}
+1000 1793 2.6 {'calls': 0, 'parse_fail': 0}
+1500 2711 3.9 {'calls': 0, 'parse_fail': 0}
+2000 3616 5.4 {'calls': 0, 'parse_fail': 0}
+2500 4528 6.7 {'calls': 0, 'parse_fail': 0}
+3000 5454 8.0 {'calls': 0, 'parse_fail': 0}
+3500 6352 9.4 {'calls': 0, 'parse_fail': 0}
+4000 7243 10.5 {'calls': 0, 'parse_fail': 0}
+4500 8180 11.8 {'calls': 0, 'parse_fail': 0}
+5000 9065 13.1 {'calls': 0, 'parse_fail': 0}
+5500 9993 14.4 {'calls': 0, 'parse_fail': 0}
+6000 10914 15.5 {'calls': 0, 'parse_fail': 0}
+6500 11860 16.5 {'calls': 0, 'parse_fail': 0}
+7000 12762 17.8 {'calls': 0, 'parse_fail': 0}
+7500 13659 19.0 {'calls': 0, 'parse_fail': 0}
+8000 14542 20.3 {'calls': 0, 'parse_fail': 0}
+8500 15462 21.5 {'calls': 0, 'parse_fail': 0}
+9000 16381 22.9 {'calls': 0, 'parse_fail': 0}
+9500 17283 24.1 {'calls': 0, 'parse_fail': 0}
+10000 18198 25.4 {'calls': 0, 'parse_fail': 0}
+10500 19113 26.5 {'calls': 0, 'parse_fail': 0}
+11000 20013 27.7 {'calls': 0, 'parse_fail': 0}
+11500 20886 28.9 {'calls': 0, 'parse_fail': 0}
+done 12000 episodes 21770 rows 30.2 s {'calls': 0, 'parse_fail': 0}

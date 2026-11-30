@@ -1,0 +1,7 @@
+laya batch 1: 26.0 ms/forecast
+laya batch 10: 10.9 ms/forecast
+laya batch 32: 10.2 ms/forecast
+laya batch 128: 8.4 ms/forecast
+depth 1: 0.06 s/decision, 7 forecasts/decision
+depth 2: 0.35 s/decision, 39 forecasts/decision
+depth 3: 0.91 s/decision, 112 forecasts/decision

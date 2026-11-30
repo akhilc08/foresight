@@ -40,6 +40,8 @@ def main():
     for tag, p in pairs:
         if os.path.exists(os.path.join(HERE, "ckpt", p)):
             models[tag] = E.LayaOpp(p, hist="nohist" not in p)
+    models["heuristic (damage softmax)"] = E.HeurOpp()
+    models["uniform"] = E.UniformOpp()
     out, allp = {}, {}
     for name, m in models.items():
         pols = []

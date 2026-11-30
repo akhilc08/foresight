@@ -1,0 +1,26 @@
+train rows 29634
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1522.32it/s]
+/home/ubuntu/negot/laya_util.py:25: RuntimeWarning: laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated.
+  ag = laya.Agent(base, device=device, subfolder=sub)
+zero-shot done
+trainable params 124307457
+{"step": 100, "of": 1853, "loss": 1.5518, "min": 2.1, "gb": 6.08}
+{"step": 200, "of": 1853, "loss": 1.54, "min": 4.2, "gb": 6.08}
+{"step": 300, "of": 1853, "loss": 1.4981, "min": 6.3, "gb": 6.08}
+{"step": 400, "of": 1853, "loss": 1.5359, "min": 8.4, "gb": 6.08}
+{"step": 500, "of": 1853, "loss": 1.533, "min": 10.5, "gb": 6.08}
+{"step": 600, "of": 1853, "loss": 1.4845, "min": 12.6, "gb": 6.08}
+{"step": 700, "of": 1853, "loss": 1.4716, "min": 14.8, "gb": 6.08}
+{"step": 800, "of": 1853, "loss": 1.4502, "min": 16.9, "gb": 6.08}
+{"step": 900, "of": 1853, "loss": 1.4831, "min": 19.0, "gb": 6.08}
+{"step": 1000, "of": 1853, "loss": 1.4679, "min": 21.1, "gb": 6.08}
+{"step": 1100, "of": 1853, "loss": 1.4617, "min": 23.2, "gb": 6.08}
+{"step": 1200, "of": 1853, "loss": 1.4554, "min": 25.4, "gb": 6.08}
+{"step": 1300, "of": 1853, "loss": 1.4596, "min": 27.5, "gb": 6.08}
+{"step": 1400, "of": 1853, "loss": 1.4485, "min": 29.6, "gb": 6.08}
+{"step": 1500, "of": 1853, "loss": 1.4559, "min": 31.7, "gb": 6.08}
+{"step": 1600, "of": 1853, "loss": 1.4183, "min": 33.8, "gb": 6.08}
+{"step": 1700, "of": 1853, "loss": 1.4451, "min": 35.9, "gb": 6.08}
+{"step": 1800, "of": 1853, "loss": 1.4411, "min": 37.9, "gb": 6.08}
+val T 0.9226808345905881 train min 42.2
+done

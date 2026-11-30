@@ -1,0 +1,7 @@
+0 2 0.0 {'calls': 0, 'parse_fail': 0}
+500 913 1.5 {'calls': 0, 'parse_fail': 0}
+1000 1828 2.9 {'calls': 0, 'parse_fail': 0}
+1500 2747 4.1 {'calls': 0, 'parse_fail': 0}
+2000 3687 5.6 {'calls': 0, 'parse_fail': 0}
+2500 4610 6.8 {'calls': 0, 'parse_fail': 0}
+done 2800 episodes 5131 rows 7.6 s {'calls': 0, 'parse_fail': 0}

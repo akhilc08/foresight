@@ -1,0 +1,40 @@
+val (train types)            uniform        n= 2697 cand=8.1 acc=0.269 nll 1.952->1.952 ece 0.102->0.102 T=0.20
+val (train types)            heuristic      n= 2697 cand=8.1 acc=0.374 nll 1.750->1.707 ece 0.076->0.023 T=1.50
+val (train types)            laya-zeroshot  n= 2697 cand=8.1 acc=0.201 nll 2.148->1.924 ece 0.229->0.046 T=3.93
+val (train types)            laya           n= 2697 cand=8.1 acc=0.423 nll 1.540->1.540 ece 0.017->0.023 T=1.04
+test: train types            uniform        n= 3576 cand=8.0 acc=0.256 nll 1.937->1.937 ece 0.091->0.091 T=0.20
+test: train types            heuristic      n= 3576 cand=8.0 acc=0.360 nll 1.764->1.719 ece 0.078->0.011 T=1.50
+test: train types            laya-zeroshot  n= 3576 cand=8.0 acc=0.201 nll 2.161->1.915 ece 0.234->0.052 T=3.93
+test: train types            laya           n= 3576 cand=8.0 acc=0.403 nll 1.579->1.577 ece 0.019->0.016 T=1.04
+test: held-out tft           uniform        n=  818 cand=8.1 acc=0.215 nll 1.942->1.942 ece 0.074->0.074 T=0.20
+test: held-out tft           heuristic      n=  818 cand=8.1 acc=0.335 nll 1.910->1.815 ece 0.114->0.044 T=1.50
+test: held-out tft           laya-zeroshot  n=  818 cand=8.1 acc=0.248 nll 1.991->1.878 ece 0.211->0.120 T=3.93
+test: held-out tft           laya           n=  818 cand=8.1 acc=0.487 nll 1.342->1.347 ece 0.051->0.060 T=1.04
+test: held-out deadline      uniform        n=  737 cand=8.5 acc=0.370 nll 2.032->2.032 ece 0.224->0.224 T=0.20
+test: held-out deadline      heuristic      n=  737 cand=8.5 acc=0.467 nll 1.561->1.604 ece 0.060->0.125 T=1.50
+test: held-out deadline      laya-zeroshot  n=  737 cand=8.5 acc=0.195 nll 2.247->2.009 ece 0.205->0.061 T=3.93
+test: held-out deadline      laya           n=  737 cand=8.5 acc=0.380 nll 1.594->1.594 ece 0.045->0.042 T=1.04
+test: held-out LLM           uniform        n= 1252 cand=8.2 acc=0.124 nll 1.971->1.971 ece 0.064->0.064 T=0.20
+test: held-out LLM           heuristic      n= 1252 cand=8.2 acc=0.141 nll 2.718->2.340 ece 0.330->0.241 T=1.50
+test: held-out LLM           laya-zeroshot  n= 1252 cand=8.2 acc=0.155 nll 2.508->2.028 ece 0.272->0.080 T=3.93
+test: held-out LLM           laya           n= 1252 cand=8.2 acc=0.128 nll 2.686->2.644 ece 0.268->0.259 T=1.04
+  per type: boulware         uniform        n=  842 cand=7.7 acc=0.184 nll 1.888->1.888 ece 0.039->0.039 T=0.20
+  per type: boulware         heuristic      n=  842 cand=7.7 acc=0.287 nll 1.996->1.866 ece 0.164->0.088 T=1.50
+  per type: boulware         laya-zeroshot  n=  842 cand=7.7 acc=0.262 nll 1.958->1.827 ece 0.202->0.135 T=3.93
+  per type: boulware         laya           n=  842 cand=7.7 acc=0.485 nll 1.372->1.375 ece 0.067->0.070 T=1.04
+  per type: linear           uniform        n=  748 cand=8.1 acc=0.254 nll 1.946->1.946 ece 0.085->0.085 T=0.20
+  per type: linear           heuristic      n=  748 cand=8.1 acc=0.377 nll 1.575->1.594 ece 0.078->0.072 T=1.50
+  per type: linear           laya-zeroshot  n=  748 cand=8.1 acc=0.193 nll 2.207->1.932 ece 0.244->0.048 T=3.93
+  per type: linear           laya           n=  748 cand=8.1 acc=0.416 nll 1.532->1.532 ece 0.056->0.047 T=1.04
+  per type: conceder         uniform        n=  675 cand=8.0 acc=0.324 nll 1.949->1.949 ece 0.176->0.176 T=0.20
+  per type: conceder         heuristic      n=  675 cand=8.0 acc=0.474 nll 1.400->1.476 ece 0.045->0.122 T=1.50
+  per type: conceder         laya-zeroshot  n=  675 cand=8.0 acc=0.159 nll 2.272->1.953 ece 0.271->0.078 T=3.93
+  per type: conceder         laya           n=  675 cand=8.0 acc=0.415 nll 1.511->1.511 ece 0.062->0.061 T=1.04
+  per type: greedy           uniform        n=  656 cand=7.8 acc=0.316 nll 1.918->1.918 ece 0.198->0.198 T=0.20
+  per type: greedy           heuristic      n=  656 cand=7.8 acc=0.424 nll 1.615->1.617 ece 0.050->0.087 T=1.50
+  per type: greedy           laya-zeroshot  n=  656 cand=7.8 acc=0.224 nll 2.039->1.869 ece 0.219->0.065 T=3.93
+  per type: greedy           laya           n=  656 cand=7.8 acc=0.451 nll 1.391->1.396 ece 0.046->0.054 T=1.04
+  per type: random           uniform        n=  655 cand=8.3 acc=0.223 nll 1.994->1.994 ece 0.059->0.059 T=0.20
+  per type: random           heuristic      n=  655 cand=8.3 acc=0.250 nll 2.208->2.025 ece 0.191->0.105 T=1.50
+  per type: random           laya-zeroshot  n=  655 cand=8.3 acc=0.151 nll 2.375->2.014 ece 0.262->0.081 T=3.93
+  per type: random           laya           n=  655 cand=8.3 acc=0.224 nll 2.158->2.137 ece 0.164->0.157 T=1.04

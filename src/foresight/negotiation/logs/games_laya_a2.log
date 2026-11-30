@@ -1,0 +1,10 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1499.79it/s]
+/home/ubuntu/negot/laya_util.py:25: RuntimeWarning: laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated.
+  ag = laya.Agent(base, device=device, subfolder=sub)
+search:laya:2 tft 500 score 4.61 opp 7.96 deal 0.92 1362s {'calls': 0, 'parse_fail': 0}
+search:laya:2 deadline 500 score 6.91 opp 7.08 deal 0.97 1272s {'calls': 0, 'parse_fail': 0}
+search:laya:2 boulware 500 score 4.85 opp 7.78 deal 0.91 981s {'calls': 0, 'parse_fail': 0}
+search:laya:2 linear 500 score 5.96 opp 7.21 deal 0.91 1363s {'calls': 0, 'parse_fail': 0}
+search:laya:2 conceder 500 score 6.42 opp 7.22 deal 0.94 1189s {'calls': 0, 'parse_fail': 0}
+search:laya:2 greedy 500 score 5.48 opp 7.09 deal 0.87 1094s {'calls': 0, 'parse_fail': 0}
+search:laya:2 random 500 score 6.98 opp 5.05 deal 0.96 1210s {'calls': 0, 'parse_fail': 0}
