@@ -179,6 +179,18 @@ Gen9 human model (400k-row sample of 6.6M decisions from 144k gen9 replays, same
   The overconfident control (T 3.5) is clearly worse at top-1 (64.5 vs 73.5) despite higher accuracy, so calibration,
   not accuracy, is what the pruned search depends on.
 
+**Win rates pooled over all runs (2026-11-30; 400 more games per top-2 arm, n = 600-800, ± ~1.7 pts).**
+
+| opponent model | top-1 + split, d2 | top-2 + split, d2 | d3, all replies below root (n=200) |
+|---|---|---|---|
+| old | 73.5 (441/600) | 77.3 (618/800) | 75.5 (151/200) |
+| human gen8 data | 71.7 (430/600) | **78.7** (472/600) | 69.5 (139/200) |
+| new bot data | 72.0 (144/200) | 77.5 (465/600) | 73.0 (146/200) |
+
+- With enough games the three forecasters are tied at depth 2 (top-2: 77.3 / 78.7 / 77.5). Top-2 beats top-1 by ~5
+  points for every forecaster, so keeping a second reply matters more than which forecaster supplies it.
+- Depth 3 with all replies kept still does not beat depth 2 for any forecaster.
+
 **Hedging (dev, AB, heuristic, full width, depth 2, n=300).** λ = 0 / 0.25 / 0.5 / 0.75 / 1: 63.0 / 69.0 / 68.3 /
 60.7 / 62.0. Uniform at λ=0.5: 68.7. poke-engine native: id 72.0, MCTS 69.3. Pruned (OPP_CAP=3,2, OUR_K=2) λ=0: 59.3.
 
