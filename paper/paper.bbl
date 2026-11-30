@@ -1,4 +1,4 @@
-\begin{thebibliography}{8}
+\begin{thebibliography}{9}
 \providecommand{\natexlab}[1]{#1}
 
 \bibitem[{{Convai Innovations}(2026)}]{laya}
@@ -31,10 +31,16 @@ Lewis, M.; Yarats, D.; Dauphin, Y.; Parikh, D.; and Batra, D. 2017.
 \newblock In \emph{Proceedings of the 2017 Conference on Empirical Methods in
   Natural Language Processing}, 2443--2453.
 
-\bibitem[{Mariglia(2026)}]{foulplay}
-Mariglia, P. 2026.
+\bibitem[{Mariglia(2026{\natexlab{a}})}]{foulplay}
+Mariglia, P. 2026{\natexlab{a}}.
 \newblock Foul Play: A {P}ok\'emon Showdown Battle Bot.
 \newblock \url{https://github.com/pmariglia/foul-play}.
+\newblock Accessed: 2026-09-27.
+
+\bibitem[{Mariglia(2026{\natexlab{b}})}]{pokeengine}
+Mariglia, P. 2026{\natexlab{b}}.
+\newblock poke-engine: A {P}ok\'emon Battle Engine for Search.
+\newblock \url{https://github.com/pmariglia/poke-engine}.
 \newblock Accessed: 2026-09-27.
 
 \bibitem[{Shridhar et~al.(2021)Shridhar, Yuan, C\^ot\'e, Bisk, Trischler, and

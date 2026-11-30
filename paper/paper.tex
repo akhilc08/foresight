@@ -31,11 +31,11 @@
 \maketitle
 
 \begin{abstract}
-To choose a good move, an agent has to guess how its opponent will respond. Game engines make that guess with hand-written rules and an exact simulator, which settings like negotiations do not have. LLM agents make it with large generative models, which are slow, poorly calibrated, and have little to no future sight. We propose ForeSight, which fine-tunes a small, non-generative ``System One'' decision model to give a calibrated probability for each opponent action, then uses those probabilities to weight every branch of a lookahead search. In Pok\'emon Showdown, a 421M-parameter forecaster trained for 35 minutes on a laptop, using only games between weak bots and at a much lower depth than its maximum potential, predicts the opponent's next action 72--80\% of the time (43\% zero-shot, 49\% for a damage-based rule). It reaches 75\% on an opponent it never saw in training, at 36--84\,ms per forecast. With no LLM, ForeSight wins 56.5\% of 200 games against the Abyssal benchmark bot. That matches the LLM agent PokéLLMon (56\%) but trails PokéChamp (64--70\%), and searching one extra turn ahead adds 13--20 points over one-step play. Every part is still minimal, so small calibrated forecasters could bring engine-style lookahead to settings with no engine.
+To choose a good move, an agent has to guess how its opponent will respond. Game engines make that guess with hand-written rules. LLM agents make it with large generative models, which are slow, poorly calibrated, and have little to no future sight. We propose ForeSight, which fine-tunes a small, non-generative ``System One'' decision model to give a calibrated probability for each opponent action, then uses those probabilities to weight and prune every branch of a lookahead search. In Pok\'emon Showdown, a 421M-parameter forecaster predicts the next action of Abyssal, a benchmark bot it never saw in training, 81\% of the time (45\% for a damage-based rule) at 9\,ms per forecast. With no LLM, ForeSight wins 77--83\% of games against Abyssal, ahead of the LLM agents PokéChamp (64--70\%) and PokéLLMon (56\%). The forecaster matters most when the search can only afford a few replies: keeping just its top one or two, ForeSight beats the damage-based rule by 5--6 points. That is the situation in settings with no fast simulator, where every imagined future is expensive, so small calibrated forecasters could bring engine-style lookahead there.
 \end{abstract}
 
 \begin{links}
-    \link{Code}{https://github.com/akhilc08/aaai-27}
+    \link{Code}{https://github.com/akhilc08/foresight}
 \end{links}
 
 \section{Introduction}
@@ -43,7 +43,7 @@ Good decisions, whether a move in a game or a step in negotiations, depend on pr
 
 LLM agents have different problems. In Pok\'emon Showdown, PokéLLMon asks an LLM to pick each move \citep{pokellmon}, and PokéChamp uses one to propose actions, model the opponent and score positions inside a minimax search \citep{pokechamp}. LLMs know a lot about the game, but their stated probabilities are poorly calibrated and each call takes seconds, an issue that hurts PokéChamp since it traces about a third of its losses to running out of turn time.
 
-ForeSight splits the problem into two parts: a model that forecasts and a search that decides. The forecaster is a System One decision model \citep{jev,laya}. It reads a state and a list of typed options and returns a calibrated probability for each. A probability-weighted search then turns those forecasts into a move (Figure~\ref{fig:overview}). We test ForeSight in Pok\'emon Showdown since it combines hidden information, chance and a large action space, and has published LLM baselines.
+ForeSight splits the problem into two parts: a model that forecasts and a search that decides. The forecaster is a System One decision model \citep{jev,laya}. It reads a state and a list of typed options and returns a calibrated probability for each. A probability-weighted search then turns those forecasts into a move (Figure~\ref{fig:overview}). We test ForeSight in Pok\'emon Showdown since it combines hidden information, chance and a large action space, and has published LLM baselines. To isolate the forecaster, we borrow an exact simulator for the rules and ask how much a good opponent model buys when the search can only look at a few replies, as it must wherever imagining a future is expensive.
 
 \section{ForeSight}
 \begin{figure}[t]
@@ -66,67 +66,63 @@ ForeSight splits the problem into two parts: a model that forecasts and a search
 
 \textbf{1. State encoder.} Each position is written out as short precomputed facts: units left, HP, who moves first, estimated damage, knock-out chances for each attack, type matchups, and both sides' last few actions. The opponent's candidate actions are its revealed moves, placeholders for unrevealed moves, and switches to Pok\'emon we have seen.
 
-\textbf{2. Opponent forecaster.} We fine-tune Laya \citep{laya}, an open 421M-parameter System One model, on 10k opponent decisions sampled from 142k local games between simple rule-based and random bots (the data is weak since it comes from bots, not real players or better engines). We train the top four encoder layers and the decision head with Laya's proper-scoring-rule loss, then fit a temperature on validation data. Fine-tuning currently takes 35 minutes on an Apple M5 Pro MacBook.
+\textbf{2. Opponent forecaster.} We fine-tune Laya \citep{laya}, an open 421M-parameter System One model, on 10k opponent decisions sampled from 142k local games between simple rule-based and random bots (the data is weak since it comes from bots, not real players or better engines). We train the top four encoder layers and the decision head with Laya's proper-scoring-rule loss, then fit a temperature on validation data, which takes 35 minutes on a laptop. To test whether better data helps, we also fully fine-tune on 150k decisions drawn from either 759k decisions in 18k games between our own search bots, or 612k decisions in 18k human Gen 8 replays from the PokéChamp dataset \citep{pokechamp}. We shuffle the candidate order during training, since otherwise the first listed action is the right answer up to 67\% of the time and the model can learn that instead of the game.
 
-\textbf{3. Probability-weighted search.} ForeSight runs a depth-2 expectimax. For each of our actions, it branches over the forecaster's distribution of opponent replies and over chance events (accuracy, damage rolls near a knock-out, secondary effects, speed ties), keeping 90\% of the probability mass at each node. Leaves are scored by the HP difference between the two sides (another deliberately weak design) and we play the action with the highest expected value.
+\textbf{3. Probability-weighted search.} ForeSight runs a depth-2 expectimax over poke-engine \citep{pokeengine}, which simulates the rules exactly. The opponent's hidden moves, item and ability are filled in with the most likely random-battle set given what it has revealed. For each of our actions, the search branches over the forecaster's opponent replies and over chance. To mimic settings where imagining a future is costly, it can keep only the forecaster's top-$k$ replies, with the unrevealed-move placeholder's probability shared out by estimated damage. When it keeps every reply, it mixes the expected value with the worst reply (weight 0.25), a light hedge against bad forecasts. Leaves are scored with poke-engine's hand-written evaluator and we play the action with the highest value.
 
 \section{Evaluation}
-\textbf{Experimental Setup.} We test forecasters trained on Gen 9 and Gen 8 games on held-out battles, and compare them with a rule that always predicts the opponent's strongest attack. For play, we follow PokéChamp's protocol: Gen 8 random battles without Dynamax against Abyssal, a rule-based bot that never appears in our training data, on a local Showdown server with a 15\,s turn limit.
+\textbf{Experimental Setup.} We follow PokéChamp's protocol: Gen 8 random battles without Dynamax against Abyssal, a rule-based bot that never appears in our training data, on a local Showdown server with a 15\,s turn limit. We compare the forecaster with uniform guesses and with a rule that softmaxes over the damage each opponent action would do, all inside the same search.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{llcc}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llccc}
 \toprule
-Forecaster & Evaluated on & Acc. & Log-loss \\
+Forecaster & Training data & Acc. & Log-loss & Human \\
 \midrule
-Damage-based rule & Gen 9 bots & 48.5\% & 1.24 \\
-Laya, zero-shot & Gen 9 bots & 43.4\% & 1.15 \\
-ForeSight (Gen 9) & Gen 9 bots & 71.8\% & 0.70 \\
-ForeSight (Gen 8) & Gen 8 bots & \textbf{79.6\%} & \textbf{0.54} \\
-\midrule
-ForeSight (Gen 9) & Abyssal, unseen & 73.0\% & 0.62 \\
-ForeSight (Gen 8) & Abyssal, unseen & 75.4\% & 0.58 \\
+Uniform & -- & 36.8\% & 1.05 & -- \\
+Damage-based rule & -- & 45.2\% & 1.07 & -- \\
+ForeSight & 10k bot & 81.4\% & 0.47 & 56.3\% \\
+ForeSight, full FT & 150k bot & \textbf{86.7\%} & \textbf{0.35} & -- \\
+ForeSight, full FT & 150k human & 81.1\% & 0.46 & \textbf{66.7\%} \\
 \bottomrule
 \end{tabular}
-\caption{Next-action forecasting on held-out turns ($n{=}$3,754--4,000 bot turns; 1,963 Abyssal turns).}
+\caption{Next-action forecasting on Abyssal, never seen in training (1,560 turns), and on held-out human replays (4,000 turns).}
 \label{tab:forecast}
 \end{table}
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{llc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
 \toprule
-Agent & Decision model & Win rate \\
+Replies kept & Uniform & Damage rule & ForeSight \\
 \midrule
-PokéLLMon$^\dagger$ & GPT-4o & 56\% \\
-PokéChamp$^\dagger$ & Llama-3.1-8B & 64\% \\
-PokéChamp$^\dagger$ & GPT-4o & 70\% \\
+Top-1 & 60.0\% & 67.7\% & \textbf{73.5\%} \\
+Top-2 & 71.2\% & 71.8\% & \textbf{77.3\%} \\
+All (hedged) & 76.5\% & 82.4\% & \textbf{83.0\%} \\
 \midrule
-ForeSight (Gen 9) & Laya 421M & 56.5\% \\
-ForeSight (Gen 8) & Laya 421M & 56.5\% \\
+PokéLLMon$^\dagger$ (GPT-4o) & \multicolumn{3}{c}{56\%} \\
+PokéChamp$^\dagger$ (Llama 8B) & \multicolumn{3}{c}{64\%} \\
+PokéChamp$^\dagger$ (GPT-4o) & \multicolumn{3}{c}{70\%} \\
 \bottomrule
 \end{tabular}
-\caption{Win rate against Abyssal. $^\dagger$Published by \citet{pokechamp}. ForeSight: $n{=}200$ games each, 95\% CI 50--63\%.}
+\caption{Win rate against Abyssal for each forecaster inside the same depth-2 search. $^\dagger$Published by \citet{pokechamp}. Ours: $n{=}200$--800 games per cell, 95\% CI $\pm$3--6 points.}
 \label{tab:play}
 \end{table}
 
-\textbf{Forecasting.} Fine-tuning turns a weak zero-shot model into an accurate, well-calibrated forecaster (calibration error 0.02; Table~\ref{tab:forecast}). It also transfers: on Abyssal, which it never saw in training, it predicts 73--75\% of actions.
+\textbf{Forecasting.} Fine-tuning turns a weak zero-shot model (43\% on bot games) into an accurate, well-calibrated forecaster. On Abyssal, which it never saw in training, it predicts 81\% of actions with calibration error 0.03 (Table~\ref{tab:forecast}). Better data helps. A full fine-tune on games between our own search bots cuts log-loss by a quarter, and the same recipe on human replays predicts held-out human play 10 points better than the bot-trained model. Calibration matters as much as accuracy: a full fine-tune on the small original data predicts Abyssal 85\% of the time but is overconfident, and it wins 9 points fewer games when the search keeps only its top reply.
 
-\textbf{Play.} Without an LLM, ForeSight plays about as well as PokéLLMon with a far smaller model, though it trails PokéChamp (Table~\ref{tab:play}). The Gen 8 forecaster predicts better but wins no more often. Since the forecasts on Abyssal are already accurate, we think the gap to PokéChamp comes mostly from our shallow search and simple leaf.
+\textbf{Play.} With every reply kept, ForeSight wins 83\% against Abyssal with no LLM, ahead of PokéChamp with GPT-4o (70\%) and level with poke-engine's own expectiminimax (84\%) (Table~\ref{tab:play}). At full width the forecaster barely matters, though: even uniform guesses win 77--80\%. It pays off when the search is cut down. Keeping only its top reply, ForeSight beats the damage rule by 6 points and uniform by 14 ($p{\approx}0.03$ and $p{<}0.001$, $n{=}600$ each), and the gap holds with two replies ($p{\approx}0.04$). The forecasters trained on better data predict better but win no more often (77.5--78.7\% at top-2, $n{=}600$ each), so at depth 2 the search, not the forecast, limits play.
 
-\textbf{Speed and depth.} One forecast takes 36--84\,ms depending on batch size, and a turn takes 2.7--4.1\,s on average, so the 15\,s limit leaves room for 10--25$\times$ more search than we use. Lookahead clearly matters. Against Abyssal, searching a second turn ahead adds 13--20 points for every opponent model we tried (42\% to 58\%, $n{=}1000$ each), and our depth-1 result is in line with PokéChamp's one-step baseline (44\%). Outside games, in the text household benchmark ALFWorld \citep{alfworld}, letting a System One model pick among an LLM's top three actions by predicted outcome raised success from 34.6\% to 48.4\% ($p{<}0.001$).
+\textbf{Speed and depth.} One forecast takes 9\,ms on an A10G GPU and a pruned search takes 1--3.5\,s per turn, well inside the 15\,s limit. Lookahead clearly matters: a second turn adds 15 points over one-step play with the damage rule (68\% to 82.5\%). A third turn does not help yet. To fit in time the search has to narrow, and the narrowing costs more than the extra turn gains (79\% with the damage rule, 75.5\% with ForeSight). A learned win-probability leaf and resampling the opponent's hidden sets deeper in the tree did not help either. Outside games, in the text household benchmark ALFWorld \citep{alfworld}, letting a System One model pick among an LLM's top three actions by predicted outcome raised success from 34.6\% to 48.4\% ($p{<}0.001$).
 
 \section{Conclusion and Future Work}
-ForeSight uses a small, fine-tuned, calibrated decision model as the opponent forecaster inside a lookahead search. Even this bare-bones version matches an LLM agent built on a much larger model. Zero-shot System One models (Laya, and Jev in our pilots) forecast poorly, so fine-tuning is essential.
+ForeSight uses a small, fine-tuned, calibrated decision model as the opponent forecaster inside a lookahead search. Without an LLM it beats LLM agents built on much larger models, and its forecasts let a search that can only afford one or two replies keep most of the strength of a full one. Zero-shot System One models (Laya, and Jev in our pilots) forecast poorly, so fine-tuning is essential, and calibration matters as much as accuracy.
 
-\textbf{Headroom.} Every component is simple and can improve.
-(1)~\emph{Deeper search}: we use less than a tenth of the turn budget.
-(2)~\emph{Better data}: trained only on weak bot games, the forecaster already predicts an unseen opponent 75\% of the time. Training on better data such as replays of high-rated human games \citep{metamon} should push that higher.
-(3)~\emph{A learned leaf}: scoring by HP alone means setup moves, like Swords Dance, that benefit far into the future only count if their benefits land within two turns. A learned win-probability leaf could value essential parts of the game that are currently ignored.
-(4)~\emph{Full fine-tuning and exact rules}: we train only 18\% of the parameters. A full fine-tune with sampled hidden teams would remove known simulator errors in the model.
-Finally, since ForeSight needs no hand-written opponent model, we plan to apply it to negotiation \citep{dealornodeal} and other less deterministic environments, with an LLM proposing the candidate next states.
+\textbf{Limits and next steps.} In Pok\'emon an exact simulator makes wide search cheap, so the forecaster's edge only shows under a budget. Its real use is where every imagined future is expensive. We plan to apply ForeSight to negotiation \citep{dealornodeal} and other less deterministic environments, with an LLM proposing the candidate next states and the forecaster deciding which few are worth expanding. Within Pok\'emon, deeper search needs a better way to narrow than keeping the top replies, which is where sharper forecasts from human replays \citep{metamon} could finally show up in win rate.
 
 \section*{Acknowledgments}
 Claude Code (Anthropic) assisted with experiment code, evaluation runs and editing; the author directed the work and is responsible for all content.
